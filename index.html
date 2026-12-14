@@ -589,7 +589,7 @@ addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==
 const wf=$('#wishform'),wi=$('#wishin');
 try{const s=localStorage.getItem('sokmean-wish');if(s)wi.value=s}catch(e){}
 wf.onsubmit=e=>{e.preventDefault();const w=wi.value.trim();if(!w){wi.focus();return}try{localStorage.setItem('sokmean-wish',w)}catch(e){}
-  try{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:'skm-wish-b525016f52a32620bc7f',title:'Sokmean made a birthday wish',message:w,tags:['birthday','sparkles']})}).catch(()=>{})}catch(e){}
+  try{fetch('https://ntfy.sh/skm-wish-b525016f52a32620bc7f?title='+encodeURIComponent('Sokmean made a birthday wish')+'&tags=birthday,sparkles',{method:'POST',body:w,keepalive:true}).catch(()=>{})}catch(e){}
   wf.classList.add('sent');confetti(80);setTimeout(()=>{wf.hidden=true;$('#wishok').hidden=false},1100)};
 $('#cakebtn').onclick=()=>{const b=$('#cakebtn');if(b.classList.contains('out'))return;b.classList.add('out');$('#final').classList.add('on');
   const w=wi.value.trim();if(w){$('#wtext').textContent='“'+w+'”';$('#wcard').hidden=false}wf.hidden=true;$('#wishok').hidden=true;fireworks(9);confetti(220);release(22)};

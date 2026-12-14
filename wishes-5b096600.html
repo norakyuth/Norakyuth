@@ -36,6 +36,7 @@ button{margin-top:26px;min-height:46px;padding:0 24px;border-radius:99px;border:
 <div class="status"><span class="dot" id="dot"></span><span id="st">Listening for her wish…</span></div>
 <div class="list" id="list"></div>
 <button id="rf" type="button">Check again ✨</button>
+<button id="tst" type="button" style="margin-left:8px;color:var(--mute);border-color:rgba(255,255,255,.25)">Send a test wish</button>
 <p class="note">Keep this page bookmarked and open it after she makes her wish. Wishes are saved on this device the first time you open the page after she sends one. Open it within 12 hours of her wish so you don't miss it.</p>
 </div>
 <script>
@@ -48,7 +49,8 @@ function render(newId){const l=$('#list'),a=Object.values(saved).sort((x,y)=>y.t
 function add(m,live){if(!m||m.event!=='message'||!m.message||saved[m.id])return false;saved[m.id]={id:m.id,time:m.time,message:m.message};try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}if(live){render(m.id);burst()}return true}
 async function poll(){$('#st').textContent='Checking for her wish…';try{const r=await fetch(`https://ntfy.sh/${TOPIC}/json?poll=1&since=all`,{cache:'no-store'});const tx=await r.text();let n=0;for(const line of tx.split('\n'))if(line.trim()){try{if(add(JSON.parse(line)))n++}catch(e){}}render();$('#dot').classList.remove('off');$('#st').textContent=n?`${n} new wish${n>1?'es':''} ✨`:'Listening for her wish…'}catch(e){$('#dot').classList.add('off');$('#st').textContent='Can\'t connect right now. Check your internet.'}}
 function live(){try{const es=new EventSource(`https://ntfy.sh/${TOPIC}/sse`);es.onmessage=e=>{try{if(add(JSON.parse(e.data),true)){$('#st').textContent='She just made a wish! 💜';if(navigator.vibrate)navigator.vibrate([80,40,80])}}catch(x){}};es.onopen=()=>{$('#dot').classList.remove('off')};es.onerror=()=>{$('#dot').classList.add('off')}}catch(e){}}
-$('#rf').onclick=poll;render();poll();live();
+$('#rf').onclick=poll;
+$('#tst').onclick=async()=>{$('#st').textContent='Sending a test…';try{const r=await fetch(`https://ntfy.sh/${TOPIC}?title=Test`,{method:'POST',body:'Test wish ✨ (from your wish page)'});$('#st').textContent=r.ok?'Test sent ✓ it should appear below in a moment':'Test failed ('+r.status+')';setTimeout(poll,1500)}catch(e){$('#st').textContent='Test failed: no connection to the wish service'}};render();poll();live();
 /* sky */
 const c=$('#sky'),g=c.getContext('2d');let W,H,S=[],P=[];function rs(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;S=Array.from({length:120},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,p:Math.random()*6}))}rs();addEventListener('resize',rs);
 function burst(){for(let i=0;i<120;i++){const a=Math.random()*6.28,v=Math.random()*6+2;P.push({x:W/2,y:H*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:Math.random()<.7?'243,207,134':'185,150,232'})}}
